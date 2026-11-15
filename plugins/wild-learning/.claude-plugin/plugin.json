@@ -1,0 +1,9 @@
+{
+  "name": "wild-learning",
+  "description": "《야생 학습》(김창준)의 학습 방법을 실습하도록 돕는 스킬 모음. 첫 스킬은 에센스 체험 말판(board)",
+  "version": "0.1.0",
+  "author": {
+    "name": "jueon.park",
+    "email": "bluegbgb@gmail.com"
+  }
+}
