@@ -4,9 +4,9 @@ const fs = require('fs');
 const path = require('path');
 
 const PORT = Number(process.argv[2]) || 4177;
-const SPOTS = ['지도', '옵션', '가설', '액', '관', '해'];
-const ALIAS = { map: '지도', option: '옵션', hypothesis: '가설', action: '액', observe: '관', interpret: '해' };
-const state ={ pos: '지도', note: '', trail: [] };
+const SPOTS = ['지도', '옵션', '가설', '액션', '관찰', '해석'];
+const ALIAS = { map: '지도', option: '옵션', hypothesis: '가설', action: '액션', observe: '관찰', interpret: '해석', 액: '액션', 관: '관찰', 해: '해석' };
+const state = { pos: '지도', note: '', trail: [] };
 const clients = new Set();
 
 function send(res, code, body, type = 'application/json; charset=utf-8') {

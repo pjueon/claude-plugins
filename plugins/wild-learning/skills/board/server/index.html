@@ -13,6 +13,7 @@
   .arrow { stroke:var(--green); stroke-width:5; fill:none; stroke-linecap:round; }
   .chip { fill:var(--chip); }
   .lbl { fill:var(--fg); font-weight:700; text-anchor:middle; dominant-baseline:central; pointer-events:none; }
+  .hl { fill:var(--green); font-size:1.35em; font-weight:900; }
   .sub { fill:var(--muted); font-size:14px; text-anchor:middle; pointer-events:none; }
   .spot { cursor:pointer; }
   .spot circle { fill:transparent; stroke:var(--muted); stroke-width:2; stroke-dasharray:4 4; }
@@ -38,9 +39,9 @@
   <path class="arrow" d="M240 240 L350 240" marker-end="url(#ah)"/>
   <path class="arrow" d="M500 250 C560 320 560 400 500 460" marker-end="url(#ah)"/>
   <path class="arrow" d="M345 520 L245 520" marker-end="url(#ah)"/>
-  <path class="arrow" d="M385 400 C400 380 440 380 455 392" marker-end="url(#ah)" style="stroke-width:3"/>
-  <path class="arrow" d="M480 435 C480 455 465 475 448 482" marker-end="url(#ah)" style="stroke-width:3"/>
-  <path class="arrow" d="M400 490 C380 480 372 460 375 450" marker-end="url(#ah)" style="stroke-width:3"/>
+  <path class="arrow" d="M388 394 C408 372 432 372 452 382" marker-end="url(#ah)" style="stroke-width:3"/>
+  <path class="arrow" d="M492 440 C492 470 478 488 460 494" marker-end="url(#ah)" style="stroke-width:3"/>
+  <path class="arrow" d="M402 471 L386 454" marker-end="url(#ah)" style="stroke-width:3"/>
   <g id="spots"></g>
   <g id="trail"></g>
   <circle id="piece" r="13" cx="190" cy="464"/>
@@ -49,20 +50,20 @@
 <div id="hint">칸을 클릭하면 말이 움직입니다. AI 도 같은 말을 움직입니다.</div>
 <script>
 const SPOTS = { '옵션':[190,240,'옵션','미래·분산'], '가설':[410,240,'가설','미래·집중'], '지도':[190,480,'지도','과거·현재·분산'],
-                '액':[385,430,'액'], '관':[470,410,'관'], '해':[420,495,'해'] };
+                '액션':[370,425,'액션'], '관찰':[480,405,'관찰'], '해석':[425,500,'해석'] };
 const NS = 'http://www.w3.org/2000/svg';
 const spots = document.getElementById('spots');
 for (const [k,[x,y,t,s]] of Object.entries(SPOTS)) {
   const g = document.createElementNS(NS,'g'); g.setAttribute('class','spot'); g.dataset.k = k;
   const small = !s;
-  g.innerHTML = `<circle cx="${x}" cy="${y}" r="${small?24:44}"/><text class="lbl" x="${x}" y="${y}" style="font-size:${small?18:22}px">${t}</text>` + (s?`<text class="sub" x="${x}" y="${y+60}">${s}</text>`:'');
+  g.innerHTML = `<circle cx="${x}" cy="${y}" r="${small?32:44}"/><text class="lbl" x="${x}" y="${y}" style="font-size:${small?16:22}px">${small?`<tspan class="hl">${t[0]}</tspan>${t.slice(1)}`:t}</text>` + (s?`<text class="sub" x="${x}" y="${y+60}">${s}</text>`:'');
   g.onclick = () => post({ pos:k });
   spots.appendChild(g);
 }
 const piece = document.getElementById('piece'), trail = document.getElementById('trail'), note = document.getElementById('note');
 function post(b){ fetch('/api/state',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}); }
 function render(st){
-  const [x,y] = SPOTS[st.pos]; piece.setAttribute('cx',x+16); piece.setAttribute('cy',y-16);
+  const [x,y] = SPOTS[st.pos]; piece.setAttribute('cx',x+25); piece.setAttribute('cy',y-25);
   document.querySelectorAll('.spot').forEach(g=>g.classList.toggle('cur',g.dataset.k===st.pos));
   trail.innerHTML = st.trail.map((k,i)=>`<circle class="trail" cx="${SPOTS[k][0]-16}" cy="${SPOTS[k][1]+16}" r="${4+i*0.5}"/>`).join('');
   note.textContent = st.note || '';
