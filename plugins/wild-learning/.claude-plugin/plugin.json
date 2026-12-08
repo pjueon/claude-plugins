@@ -1,7 +1,7 @@
 {
   "name": "wild-learning",
   "description": "《야생 학습》(김창준)의 학습 방법을 실습하도록 돕는 스킬 모음. 책 읽기 코치(book-coach)·주제 학습 가이드(guide)·7장 15문제 프로토콜(practice-15)·8장 PKM 3C 질문(pkm-3c)·에센스 체험 말판(board)",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "author": {
     "name": "jueon.park",
     "email": "bluegbgb@gmail.com"
