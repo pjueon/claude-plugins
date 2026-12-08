@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>야생 학습 말판</title>
+<style>
+  :root { --bg:#fafaf7; --fg:#1d1d1b; --muted:#8a8a85; --line:#2b2b2b; --green:#1f9d63; --chip:#e3e3de; --note:#fff; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#161715; --fg:#ecece8; --muted:#8d8d88; --line:#cfcfca; --green:#3fcf8e; --chip:#2b2c29; --note:#1f201e; } }
+  body { margin:0; background:var(--bg); color:var(--fg); font-family:system-ui,"Malgun Gothic",sans-serif; display:flex; flex-direction:column; align-items:center; padding:16px; }
+  svg { width:min(92vw,560px); height:auto; }
+  .axis { stroke:var(--line); stroke-width:3; }
+  .arrow { stroke:var(--green); stroke-width:5; fill:none; stroke-linecap:round; }
+  .chip { fill:var(--chip); }
+  .lbl { fill:var(--fg); font-weight:700; text-anchor:middle; dominant-baseline:central; pointer-events:none; }
+  .hl { fill:var(--green); font-size:1.35em; font-weight:900; }
+  .sub { fill:var(--muted); font-size:14px; text-anchor:middle; pointer-events:none; }
+  .spot { cursor:pointer; }
+  .spot circle { fill:transparent; stroke:var(--muted); stroke-width:2; stroke-dasharray:4 4; }
+  .spot:hover circle { stroke:var(--green); }
+  .spot.cur circle { stroke:var(--green); stroke-dasharray:none; }
+  .trail { fill:var(--green); opacity:.25; pointer-events:none; }
+  #piece { fill:var(--green); stroke:var(--bg); stroke-width:3; transition:cx .5s ease, cy .5s ease; pointer-events:none; }
+  #note { width:min(92vw,560px); box-sizing:border-box; background:var(--note); border:1px solid var(--chip); border-radius:8px; padding:12px 14px; min-height:3em; white-space:pre-wrap; line-height:1.5; }
+  #hint { color:var(--muted); font-size:13px; margin-top:8px; }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 600 640">
+  <defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--green)"/></marker></defs>
+  <line class="axis" x1="300" y1="40" x2="300" y2="600"/>
+  <line class="axis" x1="40" y1="320" x2="560" y2="320"/>
+  <circle class="chip" cx="70" cy="70" r="34"/><text class="lbl" x="70" y="70" style="font-size:20px">미래</text>
+  <circle class="chip" cx="70" cy="570" r="34"/><text class="lbl" x="70" y="562" style="font-size:15px">과거·</text><text class="lbl" x="70" y="580" style="font-size:15px">현재</text>
+  <circle class="chip" cx="190" cy="605" r="26"/><text class="lbl" x="190" y="605" style="font-size:15px">분산</text>
+  <circle class="chip" cx="410" cy="605" r="26"/><text class="lbl" x="410" y="605" style="font-size:15px">집중</text>
+  <!-- 순환: 지도 → 옵션 → 가설 → 액관해 → 지도 -->
+  <path class="arrow" d="M120 500 C100 420 100 300 120 150" marker-end="url(#ah)"/>
+  <path class="arrow" d="M240 240 L350 240" marker-end="url(#ah)"/>
+  <path class="arrow" d="M500 250 C560 320 560 400 500 460" marker-end="url(#ah)"/>
+  <path class="arrow" d="M345 520 L245 520" marker-end="url(#ah)"/>
+  <path class="arrow" d="M388 394 C408 372 432 372 452 382" marker-end="url(#ah)" style="stroke-width:3"/>
+  <path class="arrow" d="M492 440 C492 470 478 488 460 494" marker-end="url(#ah)" style="stroke-width:3"/>
+  <path class="arrow" d="M402 471 L386 454" marker-end="url(#ah)" style="stroke-width:3"/>
+  <g id="spots"></g>
+  <g id="trail"></g>
+  <circle id="piece" r="13" cx="190" cy="464"/>
+</svg>
+<div id="note"></div>
+<div id="hint">칸을 클릭하면 말이 움직입니다. AI 도 같은 말을 움직입니다.</div>
+<script>
+const SPOTS = { '옵션':[190,240,'옵션','미래·분산'], '가설':[410,240,'가설','미래·집중'], '지도':[190,480,'지도','과거·현재·분산'],
+                '액션':[370,425,'액션'], '관찰':[480,405,'관찰'], '해석':[425,500,'해석'] };
+const NS = 'http://www.w3.org/2000/svg';
+const spots = document.getElementById('spots');
+for (const [k,[x,y,t,s]] of Object.entries(SPOTS)) {
+  const g = document.createElementNS(NS,'g'); g.setAttribute('class','spot'); g.dataset.k = k;
+  const small = !s;
+  g.innerHTML = `<circle cx="${x}" cy="${y}" r="${small?32:44}"/><text class="lbl" x="${x}" y="${y}" style="font-size:${small?16:22}px">${small?`<tspan class="hl">${t[0]}</tspan>${t.slice(1)}`:t}</text>` + (s?`<text class="sub" x="${x}" y="${y+60}">${s}</text>`:'');
+  g.onclick = () => post({ pos:k });
+  spots.appendChild(g);
+}
+const piece = document.getElementById('piece'), trail = document.getElementById('trail'), note = document.getElementById('note');
+function post(b){ fetch('/api/state',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}); }
+function render(st){
+  const [x,y] = SPOTS[st.pos]; piece.setAttribute('cx',x+25); piece.setAttribute('cy',y-25);
+  document.querySelectorAll('.spot').forEach(g=>g.classList.toggle('cur',g.dataset.k===st.pos));
+  trail.innerHTML = st.trail.map((k,i)=>`<circle class="trail" cx="${SPOTS[k][0]-16}" cy="${SPOTS[k][1]+16}" r="${4+i*0.5}"/>`).join('');
+  note.textContent = st.note || '';
+}
+const es = new EventSource('/api/events'); es.onmessage = e => render(JSON.parse(e.data));
+</script>
+</body>
+</html>

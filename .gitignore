@@ -199,3 +199,6 @@ plugins/*/.claude-plugin/types/
 
 # Claude Code 로컬 설정 (개인 PC별 권한 등)
 .claude/settings.local.json
+
+# 구매자 전용 도서 PDF(재배포 금지)
+/야생학습.PDF
