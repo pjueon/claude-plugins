@@ -45,6 +45,11 @@
       "name": "limit-aware",
       "source": "./plugins/limit-aware",
       "description": "Claude가 5시간·주간 사용 한도와 컨텍스트 잔량을 스스로 인지하게 하는 훅(구간 돌파 시에만 한 줄 주입)과 조회 스킬. 최초 1회 /limit-aware:setup 필요"
+    },
+    {
+      "name": "wild-learning",
+      "source": "./plugins/wild-learning",
+      "description": "《야생 학습》(김창준) 실습 스킬 모음. 책 읽기 코치(book-coach, 구매자 PDF 필요)·주제 학습 가이드(guide)·7장 15문제 프로토콜(practice-15)·8장 PKM 3C 질문(pkm-3c)·에센스 체험 말판(board)"
     }
   ]
 }
